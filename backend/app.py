@@ -32,6 +32,27 @@ def before_request():
     initialize_app()
 
 
+@app.route('/')
+def index():
+    return jsonify({
+        'name': 'SmartDrive Lite API',
+        'version': '1.0.0',
+        'description': '轻量级云盘管理控制台后端 API',
+        'endpoints': {
+            'files': '/api/files',
+            'tags': '/api/tags',
+            'settings': '/api/settings',
+            'storage': '/api/storage'
+        },
+        'usage': '请访问前端地址 http://localhost:3000 使用完整功能'
+    })
+
+
+@app.route('/favicon.ico')
+def favicon():
+    return '', 204
+
+
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
