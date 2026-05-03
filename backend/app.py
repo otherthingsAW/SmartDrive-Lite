@@ -15,6 +15,21 @@ db.init_app(app)
 CORS(app)
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+initialized = False
+
+
+def initialize_app():
+    global initialized
+    if not initialized:
+        with app.app_context():
+            db.create_all()
+            get_user_settings()
+        initialized = True
+
+
+@app.before_request
+def before_request():
+    initialize_app()
 
 
 def allowed_file(filename):
@@ -478,15 +493,6 @@ def run_auto_cleanup():
         db.session.rollback()
 
 
-@app.before_first_request
-def create_tables():
-    db.create_all()
-    get_user_settings()
-
-
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        get_user_settings()
-    
+    initialize_app()
     app.run(debug=True, port=5000)
